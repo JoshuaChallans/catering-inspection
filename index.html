@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <title>Festival Catering Inspection</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #111827;
+      --primary-2: #374151;
+      --good: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      --na: #6b7280;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(17,24,39,.96);
+      color: white;
+      padding: 14px 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.15);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .app-header small {
+      display: block;
+      color: #d1d5db;
+      margin-top: 2px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 14px 110px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.04);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .section-note {
+      color: var(--muted);
+      margin-top: -8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 92px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 3px solid rgba(17,24,39,.12);
+      border-color: var(--primary);
+    }
+
+    .inspection-item {
+      border-top: 1px solid #e5e7eb;
+      padding: 16px 0;
+    }
+
+    .inspection-item:first-of-type { border-top: 0; padding-top: 0; }
+
+    .item-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-choice input { display: none; }
+
+    .status-choice label {
+      display: block;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      cursor: pointer;
+      background: #fff;
+      user-select: none;
+    }
+
+    .status-choice input[value="Yes"]:checked + label {
+      background: #dcfce7;
+      border-color: var(--good);
+      color: var(--good);
+    }
+
+    .status-choice input[value="No"]:checked + label {
+      background: #fee2e2;
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .status-choice input[value="N/A"]:checked + label {
+      background: #f3f4f6;
+      border-color: var(--na);
+      color: #374151;
+    }
+
+    .temp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .actions {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255,255,255,.97);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      box-shadow: 0 -3px 14px rgba(0,0,0,.08);
+    }
+
+    .actions-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--bad); }
+
+    .notice {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .notice.show { display: block; }
+    .notice.success { background: #dcfce7; color: var(--good); }
+    .notice.error { background: #fee2e2; color: var(--bad); }
+
+    .history-item {
+      border-top: 1px solid #e5e7eb;
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .history-item:first-child { border-top: 0; }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e5e7eb;
+    }
+
+    .required::after {
+      content: " *";
+      color: var(--bad);
+    }
+
+    @media (max-width: 760px) {
+      .grid, .temp-grid { grid-template-columns: 1fr; }
+      .app-header h1 { font-size: 16px; }
+      .actions-inner button { flex: 1 1 45%; }
+    }
+
+    @media print {
+      body { background: white; }
+      .app-header, .actions, #historyCard { display: none !important; }
+      .container { max-width: none; padding: 0; }
+      .card { box-shadow: none; break-inside: avoid; }
+      input, select, textarea { border: 0; padding-left: 0; }
+      .status-choice label { border: 0; text-align: left; padding: 0; }
+      .status-choice input:not(:checked) + label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1>Festival Catering Concession Inspection</h1>
+        <small>Onsite inspection record</small>
+      </div>
+      <span id="saveState">Not saved</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="notice" class="notice"></div>
+
+    <form id="inspectionForm">
+      <section class="card">
+        <h2>1. Event Information</h2>
+        <div class="grid">
+          <div class="field">
+            <label class="required" for="eventName">Event name</label>
+            <input id="eventName" name="eventName" required />
+          </div>
+          <div class="field">
+            <label for="inspectionNumber">Inspection number</label>
+            <input id="inspectionNumber" name="inspectionNumber" />
+          </div>
+          <div class="field">
+            <label class="required" for="date">Date</label>
+            <input id="date" name="date" type="date" required />
+          </div>
+          <div class="field">
+            <label class="required" for="time">Time</label>
+            <input id="time" name="time" type="time" required />
+          </div>
+          <div class="field">
+            <label for="inspectionType">Inspection type</label>
+            <select id="inspectionType" name="inspectionType">
+              <option value="">Select</option>
+              <option>Initial inspection</option>
+              <option>Routine inspection</option>
+              <option>Re-inspection</option>
+              <option>Incident inspection</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="required" for="concessionName">Concession name</label>
+            <input id="concessionName" name="concessionName" required />
+          </div>
+          <div class="field">
+            <label for="tradingName">Trading name</label>
+            <input id="tradingName" name="tradingName" />
+          </div>
+          <div class="field">
+            <label for="pitchNumber">Pitch number</label>
+            <input id="pitchNumber" name="pitchNumber" />
+          </div>
+          <div class="field">
+            <label for="contactName">Contact name</label>
+            <input id="contactName" name="contactName" />
+          </div>
+          <div class="field">
+            <label for="telephone">Telephone</label>
+            <input id="telephone" name="telephone" type="tel" />
+          </div>
+          <div class="field">
+            <label for="inspector">Inspector</label>
+            <input id="inspector" name="inspector" value="Rhea Rastofsky-L'Oste" />
+          </div>
+        </div>
+      </section>
+
+      <div id="dynamicSections"></div>
+
+      <section class="card">
+        <h2>Temperature Record</h2>
+        <p class="section-note">Enter readings in °C.</p>
+        <div class="temp-grid">
+          <div class="field"><label for="fridge1">Fridge 1</label><input id="fridge1" name="fridge1" type="number" step="0.1" /></div>
+          <div class="field"><label for="fridge2">Fridge 2</label><input id="fridge2" name="fridge2" type="number" step="0.1" /></div>
+          <div class="field"><label for="freezer">Freezer</label><input id="freezer" name="freezer" type="number" step="0.1" /></div>
+          <div class="field"><label for="hotHolding">Hot holding</label><input id="hotHolding" name="hotHolding" type="number" step="0.1" /></div>
+          <div class="field"><label for="cookedProduct">Cooked product</label><input id="cookedProduct" name="cookedProduct" type="number" step="0.1" /></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Observations</h2>
+        <div class="field">
+          <label for="generalObservations">General observations</label>
+          <textarea id="generalObservations" name="generalObservations"></textarea>
+        </div>
+        <div class="field">
+          <label for="correctiveAction">Corrective action requested</label>
+          <textarea id="correctiveAction" name="correctiveAction"></textarea>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="vendorAdvised">Vendor advised?</label>
+            <select id="vendorAdvised" name="vendorAdvised"><option value="">Select</option><option>Yes</option><option>No</option><option>N/A</option></select>
+          </div>
+          <div class="field">
+            <label for="photosTaken">Photos taken?</label>
+            <select id="photosTaken" name="photosTaken"><option value="">Select</option><option>Yes</option><option>No</option></select>
+          </div>
+          <div class="field">
+            <label for="photos">Attach photos</label>
+            <input id="photos" name="photos" type="file" accept="image/*" multiple capture="environment" />
+            <small style="color:#6b7280">Photos remain on this device and are not stored in saved drafts.</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Escalation</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="issueSeverity">Issue severity</label>
+            <select id="issueSeverity" name="issueSeverity">
+              <option value="">Select</option>
+              <option>None</option>
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Critical</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eventManagement">Escalated to Event Management?</label>
+            <select id="eventManagement" name="eventManagement"><option value="">Select</option><option>Yes</option><option>No</option><option>N/A</option></select>
+          </div>
+          <div class="field">
+            <label for="eho">Escalated to EHO?</label>
+            <select id="eho" name="eho"><option value="">Select</option><option>Yes</option><option>No</option><option>N/A</option></select>
+          </div>
+          <div class="field">
+            <label for="reference">Reference</label>
+            <input id="reference" name="reference" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="outcome">Outcome</label>
+          <textarea id="outcome" name="outcome"></textarea>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Overall Result</h2>
+        <div class="grid">
+          <div class="field">
+            <label class="required" for="overallResult">Result</label>
+            <select id="overallResult" name="overallResult" required>
+              <option value="">Select</option>
+              <option>Pass</option>
+              <option>Pass with Actions</option>
+              <option>Re-inspection Required</option>
+              <option>Escalated to EHO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="required" for="signature">Inspector signature / full name</label>
+            <input id="signature" name="signature" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="inspectorComments">Inspector comments</label>
+          <textarea id="inspectorComments" name="inspectorComments"></textarea>
+        </div>
+      </section>
+    </form>
+
+    <section class="card" id="historyCard">
+      <h2>Saved inspections on this device</h2>
+      <p class="section-note">Completed records are stored only in this browser.</p>
+      <div id="history"></div>
+    </section>
+  </main>
+
+  <div class="actions">
+    <div class="actions-inner">
+      <button class="btn-secondary" type="button" onclick="saveDraft()">Save draft</button>
+      <button class="btn-secondary" type="button" onclick="window.print()">Print / PDF</button>
+      <button class="btn-secondary" type="button" onclick="exportCurrentCSV()">Export CSV</button>
+      <button class="btn-primary" type="button" onclick="completeInspection()">Complete inspection</button>
+      <button class="btn-danger" type="button" onclick="clearForm()">Clear</button>
+    </div>
+  </div>
+
+  <script>
+    const sections = {
+      "2. Documentation": [
+        "Food Business Registration",
+        "HACCP / Food Safety Management",
+        "Food Hygiene Training",
+        "Public Liability Insurance",
+        "Employers' Liability",
+        "Gas Safety Documentation",
+        "Electrical Safety Documentation",
+        "Risk Assessment",
+        "Allergen Information",
+        "PPDS Labelling"
+      ],
+      "3. Food Safety": [
+        "Food stored correctly",
+        "Food temperatures satisfactory",
+        "Hot holding satisfactory",
+        "Cold holding satisfactory",
+        "Cross-contamination controlled",
+        "Staff hygiene",
+        "Handwashing facilities",
+        "Waste managed",
+        "No evidence of pests"
+      ],
+      "4. Allergens": [
+        "Written allergen information",
+        "Staff understand procedures",
+        "Cross-contact controls"
+      ],
+      "5. Gas / LPG": [
+        "Gas documentation checked",
+        "LPG cylinders secure",
+        "Isolation valve accessible",
+        "No signs of gas leak"
+      ],
+      "6. Electrical": [
+        "Cables undamaged",
+        "No overloading",
+        "Trip hazards controlled"
+      ],
+      "7. Fire": [
+        "Correct extinguisher",
+        "Fire blanket",
+        "Emergency routes clear"
+      ],
+      "8. Public Safety": [
+        "Serving hatch safe",
+        "Queue safe",
+        "Hot surfaces protected",
+        "Canopy secure"
+      ]
+    };
+
+    const slug = str => str.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
+    function buildSections() {
+      const container = document.getElementById("dynamicSections");
+      Object.entries(sections).forEach(([sectionTitle, items]) => {
+        const card = document.createElement("section");
+        card.className = "card";
+        card.innerHTML = `<h2>${sectionTitle}</h2><p class="section-note">Select Yes, No or N/A and add comments where needed.</p>`;
+
+        items.forEach(item => {
+          const id = slug(sectionTitle + "_" + item);
+          const div = document.createElement("div");
+          div.className = "inspection-item";
+          div.innerHTML = `
+            <div class="item-title">${item}</div>
+            <div class="status-row">
+              ${["Yes","No","N/A"].map(v => `
+                <div class="status-choice">
+                  <input type="radio" id="${id}_${slug(v)}" name="${id}" value="${v}">
+                  <label for="${id}_${slug(v)}">${v}</label>
+                </div>`).join("")}
+            </div>
+            <input aria-label="${item} comments" name="${id}_comments" placeholder="Comments / action required">
+          `;
+          card.appendChild(div);
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function formToObject() {
+      const form = document.getElementById("inspectionForm");
+      const data = {};
+      new FormData(form).forEach((value, key) => {
+        if (value instanceof File) return;
+        data[key] = value;
+      });
+      data.savedAt = new Date().toISOString();
+      return data;
+    }
+
+    function objectToForm(data) {
+      if (!data) return;
+      const form = document.getElementById("inspectionForm");
+      Object.entries(data).forEach(([key, value]) => {
+        const fields = form.elements[key];
+        if (!fields) return;
+        if (fields instanceof RadioNodeList) {
+          [...fields].forEach(el => el.checked = el.value === value);
+        } else if (fields.type !== "file") {
+          fields.value = value ?? "";
+        }
+      });
+    }
+
+    function showNotice(message, type="success") {
+      const notice = document.getElementById("notice");
+      notice.textContent = message;
+      notice.className = `notice show ${type}`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => notice.className = "notice", 3500);
+    }
+
+    function saveDraft() {
+      localStorage.setItem("festivalInspectionDraft", JSON.stringify(formToObject()));
+      document.getElementById("saveState").textContent = "Draft saved";
+      showNotice("Draft saved on this device.");
+    }
+
+    function clearForm() {
+      if (!confirm("Clear the current inspection?")) return;
+      document.getElementById("inspectionForm").reset();
+      localStorage.removeItem("festivalInspectionDraft");
+      setDefaults();
+      document.getElementById("saveState").textContent = "Not saved";
+    }
+
+    function completeInspection() {
+      const form = document.getElementById("inspectionForm");
+      if (!form.reportValidity()) {
+        showNotice("Please complete the required fields.", "error");
+        return;
+      }
+      const inspection = formToObject();
+      const history = JSON.parse(localStorage.getItem("festivalInspectionHistory") || "[]");
+      inspection.id = Date.now();
+      history.unshift(inspection);
+      localStorage.setItem("festivalInspectionHistory", JSON.stringify(history));
+      localStorage.removeItem("festivalInspectionDraft");
+      showNotice("Inspection completed and saved on this device.");
+      renderHistory();
+      document.getElementById("saveState").textContent = "Completed";
+    }
+
+    function exportCSV(data, filename) {
+      const rows = [["Field", "Value"], ...Object.entries(data).map(([k,v]) => [k, v])];
+      const csv = rows.map(row => row.map(cell => `"${String(cell ?? "").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCurrentCSV() {
+      const data = formToObject();
+      const name = (data.concessionName || "inspection").replace(/[^a-z0-9]+/gi, "_");
+      exportCSV(data, `${name}_${data.date || "undated"}.csv`);
+    }
+
+    function renderHistory() {
+      const wrap = document.getElementById("history");
+      const history = JSON.parse(localStorage.getItem("festivalInspectionHistory") || "[]");
+      if (!history.length) {
+        wrap.innerHTML = "<p>No completed inspections saved yet.</p>";
+        return;
+      }
+      wrap.innerHTML = history.map((item, i) => `
+        <div class="history-item">
+          <div>
+            <strong>${item.concessionName || "Unnamed concession"}</strong><br>
+            <small>${item.eventName || ""} · ${item.date || ""}</small><br>
+            <span class="badge">${item.overallResult || "No result"}</span>
+          </div>
+          <div>
+            <button class="btn-secondary" type="button" onclick="loadHistory(${i})">Open</button>
+            <button class="btn-secondary" type="button" onclick="exportHistory(${i})">CSV</button>
+            <button class="btn-danger" type="button" onclick="deleteHistory(${i})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function loadHistory(index) {
+      const history = JSON.parse(localStorage.getItem("festivalInspectionHistory") || "[]");
+      objectToForm(history[index]);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showNotice("Saved inspection loaded.");
+    }
+
+    function exportHistory(index) {
+      const history = JSON.parse(localStorage.getItem("festivalInspectionHistory") || "[]");
+      const item = history[index];
+      const name = (item.concessionName || "inspection").replace(/[^a-z0-9]+/gi, "_");
+      exportCSV(item, `${name}_${item.date || "undated"}.csv`);
+    }
+
+    function deleteHistory(index) {
+      if (!confirm("Delete this saved inspection?")) return;
+      const history = JSON.parse(localStorage.getItem("festivalInspectionHistory") || "[]");
+      history.splice(index, 1);
+      localStorage.setItem("festivalInspectionHistory", JSON.stringify(history));
+      renderHistory();
+    }
+
+    function setDefaults() {
+      const now = new Date();
+      document.getElementById("date").value = now.toISOString().slice(0,10);
+      document.getElementById("time").value = now.toTimeString().slice(0,5);
+      document.getElementById("inspector").value = "Rhea Rastofsky-L'Oste";
+    }
+
+    buildSections();
+    setDefaults();
+
+    const savedDraft = JSON.parse(localStorage.getItem("festivalInspectionDraft") || "null");
+    if (savedDraft) {
+      objectToForm(savedDraft);
+      document.getElementById("saveState").textContent = "Draft restored";
+    }
+
+    document.getElementById("inspectionForm").addEventListener("input", () => {
+      document.getElementById("saveState").textContent = "Unsaved changes";
+    });
+
+    renderHistory();
+  </script>
+</body>
+</html>
